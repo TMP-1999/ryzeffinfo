@@ -365,6 +365,39 @@ legend{background:linear-gradient(90deg,#F0EAFE,rgba(255,255,255,0));border-left
   #logoutBtn{padding:6px 12px!important;min-height:36px!important}
   .who .badge{padding:2px 8px}
 }
+
+/* ======================================================================
+   বাঁ পাশে লম্বা মেনু (বড় স্ক্রিনে) + টেবিলের হেডার স্থির, সারি স্ক্রল
+   ====================================================================== */
+#tableWrap{overflow:auto;max-height:72vh}
+#tableWrap thead th{position:sticky;top:0;z-index:3;background:#EEE8FD;box-shadow:0 1px 0 #DDD4F3}
+@media(min-width:900px){
+  main{max-width:1720px;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:28px;align-items:start;padding-top:24px}
+  main>.side{grid-column:1;grid-row:1;position:sticky;top:92px;max-height:calc(100vh - 104px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+  .side>.tabs{flex:none;flex-direction:column;gap:6px;margin:0;padding:12px;overflow:visible;
+    background:rgba(255,255,255,.88);border:1px solid #E4DCF6;border-radius:20px;box-shadow:0 12px 34px rgba(91,46,232,.08)}
+  main>section{grid-column:2;grid-row:1;min-width:0}
+  .tabs button{width:100%;justify-content:flex-start;margin:0;padding:13px 14px;border:0;border-radius:14px;font-size:.98rem;text-align:left}
+  .tabs button:hover{background:#F5F1FF}
+  .tabs button[aria-selected="true"]{background:linear-gradient(135deg,#EEE8FD,#F8F5FF);box-shadow:inset 4px 0 0 var(--brand);color:var(--brand-ink)}
+  .tabs button #countBadge,.tabs button .dot{margin-left:auto}
+  #listTools{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:14px 12px;background:rgba(255,255,255,.88);border:1px solid #E4DCF6;border-radius:20px;box-shadow:0 12px 34px rgba(91,46,232,.08)}
+  #listTools[hidden]{display:none}
+  #listTools .field{flex:none;width:100%;min-width:0!important;margin:0}
+  #listTools input,#listTools select{width:100%;min-width:0}
+  #listTools .btn{flex:none;width:100%;margin:0}
+  /* তালিকা পাতা: ফিল্টার ওপরে স্থির, টেবিলের হেডার স্থির, শুধু সারি স্ক্রল */
+  #listPane{display:flex;flex-direction:column;height:calc(100vh - 118px);min-height:440px}
+  #listPane .count{flex:none}
+  #listShotArea{flex:1;min-height:0;display:flex;flex-direction:column}
+  #tableWrap{flex:1;min-height:0;max-height:none}
+}
+@media(min-width:900px) and (max-width:1749px){#decoBg .ghost{display:none!important}}
+/* স্ক্রিনশট নেওয়ার সময় পুরো টেবিল দেখাবে */
+body.shot-mode #listPane{height:auto!important}
+body.shot-mode #listShotArea{width:max-content;display:block}
+body.shot-mode #tableWrap{max-height:none!important;overflow:visible!important;width:max-content;max-width:none}
+body.shot-mode #tableWrap thead th{position:static!important}
 </style>
 </head>
 <body>
@@ -453,12 +486,33 @@ legend{background:linear-gradient(90deg,#F0EAFE,rgba(255,255,255,0));border-left
   </header>
 
   <main>
+    <div class="side">
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabForm" aria-selected="true">তথ্য জমা দিন</button>
       <button type="button" role="tab" id="tabList" aria-selected="false">জমাকৃত তথ্য <span id="countBadge"></span></button>
       <button type="button" role="tab" id="tabReq" aria-selected="false"><span id="reqLabel">অনুমোদন</span><span class="dot" id="reqDot" hidden></span></button>
       <button type="button" role="tab" id="tabDash" aria-selected="false">ড্যাশবোর্ড</button>
       <button type="button" role="tab" id="tabSup" aria-selected="false" hidden>সুপারভাইজার</button>
+    </div>
+      <div class="bar" id="listTools" hidden>
+        <div class="field"><label for="search">খুঁজুন</label><input id="search" type="search" placeholder="NID, RID, নাম, DD Code, ফোন…"></div>
+        <div class="field" style="min-width:160px">
+          <label for="ddFilter">House / DD Code ফিল্টার</label>
+          <select id="ddFilter"><option value="">সব House / DD Code</option></select>
+        </div>
+        <div class="field" style="min-width:150px">
+          <label for="catFilter">ক্যাটাগরি ফিল্টার</label>
+          <select id="catFilter"><option value="">সব ক্যাটাগরি</option></select>
+        </div>
+        <div class="field" style="min-width:170px">
+          <label for="supFilter">RG নেম ফিল্টার</label>
+          <select id="supFilter"><option value="">সব RG</option></select>
+        </div>
+        <button class="btn btn-ghost" id="csvBtn" type="button">CSV ডাউনলোড</button>
+        <button class="btn btn-ghost" id="xlsxBtn" type="button">Excel ডাউনলোড</button>
+        <button class="btn btn-ghost" id="listShotBtn" type="button" title="স্ক্রিনশট" aria-label="স্ক্রিনশট" style="min-width:48px;padding:8px 12px;font-size:1.2rem">📷</button>
+        <button class="btn btn-ghost" id="refreshBtn" type="button">রিফ্রেশ</button>
+      </div>
     </div>
 
     <!-- Form -->
@@ -488,7 +542,6 @@ legend{background:linear-gradient(90deg,#F0EAFE,rgba(255,255,255,0));border-left
             <div class="field"><label for="rg_name">RG Name</label><input id="rg_name" name="rg_name" required><span class="err"></span></div>
             <div class="field"><label for="rg_code">RG Code</label><input id="rg_code" name="rg_code" required><span class="err"></span></div>
             <div class="field" id="scannerField"><label for="scanner_sl">Scanner SL No.</label><input id="scanner_sl" name="scanner_sl" required><span class="err"></span></div>
-            <div class="field"><label for="bank_name">Bank Name</label><select id="bank_name" name="bank_name" required><option value="">নির্বাচন করুন</option><option>DBBL</option><option>DBBL Agent</option></select><span class="err"></span></div>
             <div class="field"><label for="bank_account">Bank Account</label><input id="bank_account" name="bank_account" inputmode="numeric" required><span class="err"></span></div>
             <div class="field"><label for="designation">Designation</label><select id="designation" name="designation" required><option value="">নির্বাচন করুন</option><option>RYZE General</option><option>RYZE Rangers</option><option>Online RYZE General</option></select><span class="err"></span></div>
             <div class="field"><label for="joining_date">Joining Date</label><input id="joining_date" name="joining_date" type="date" required><span class="err"></span></div>
@@ -514,7 +567,6 @@ legend{background:linear-gradient(90deg,#F0EAFE,rgba(255,255,255,0));border-left
         <fieldset>
           <legend>জরুরি যোগাযোগ</legend>
           <div class="grid">
-            <div class="field"><label for="personal_phone">Personal Phone No.</label><input id="personal_phone" name="personal_phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required><span class="err"></span></div>
             <div class="field"><label for="emergency_name">Emergency Contact Name</label><input id="emergency_name" name="emergency_name" required><span class="err"></span></div>
             <div class="field"><label for="emergency_phone">Emergency Contact Number</label><input id="emergency_phone" name="emergency_phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required><span class="err"></span></div>
             <div class="field"><label for="emergency_relation">Relation</label><input id="emergency_relation" name="emergency_relation" placeholder="যেমন: স্ত্রী, ভাই, বাবা" required><span class="err"></span></div>
@@ -539,25 +591,6 @@ legend{background:linear-gradient(90deg,#F0EAFE,rgba(255,255,255,0));border-left
 
     <!-- List -->
     <section id="listPane" hidden>
-      <div class="bar">
-        <div class="field"><label for="search">খুঁজুন</label><input id="search" type="search" placeholder="NID, RID, নাম, DD Code, ফোন…"></div>
-        <div class="field" style="min-width:160px">
-          <label for="ddFilter">House / DD Code ফিল্টার</label>
-          <select id="ddFilter"><option value="">সব House / DD Code</option></select>
-        </div>
-        <div class="field" style="min-width:150px">
-          <label for="catFilter">ক্যাটাগরি ফিল্টার</label>
-          <select id="catFilter"><option value="">সব ক্যাটাগরি</option></select>
-        </div>
-        <div class="field" style="min-width:170px">
-          <label for="supFilter">RG নেম ফিল্টার</label>
-          <select id="supFilter"><option value="">সব RG</option></select>
-        </div>
-        <button class="btn btn-ghost" id="csvBtn" type="button">CSV ডাউনলোড</button>
-        <button class="btn btn-ghost" id="xlsxBtn" type="button">Excel ডাউনলোড</button>
-        <button class="btn btn-ghost" id="listShotBtn" type="button" title="স্ক্রিনশট" aria-label="স্ক্রিনশট" style="min-width:48px;padding:8px 12px;font-size:1.2rem">📷</button>
-        <button class="btn btn-ghost" id="refreshBtn" type="button">রিফ্রেশ</button>
-      </div>
       <p class="count" id="countText"></p>
       <div id="listShotArea">
         <div class="tablewrap" id="tableWrap"></div>
@@ -636,11 +669,11 @@ const CONFIG = {
 const FIELDS = [
   ["dd_code","DD Code"],["dd_name","DD Name"],["rso_code","RSO Code / SUP Code"],["pool_phone","Pool Phone"],["own_retail_code","Own Retail Code"],
   ["nid","NID"],["rid","RID"],["name","Name"],["rg_name","RG Name"],["rg_code","RG Code"],
-  ["scanner_sl","Scanner SL No."],["bank_name","Bank Name"],["bank_account","Bank Account"],["designation","Designation"],
+  ["scanner_sl","Scanner SL No."],["bank_account","Bank Account"],["designation","Designation"],
   ["joining_date","Joining Date"],["date_of_birth","Date of Birth"],
   ["blood_group","Blood Group"],["education","Education (Max)"],["father_name","Father's Name"],["mother_name","Mother's Name"],
   ["present_address","Present Address"],["permanent_address","Permanent Address"],
-  ["personal_phone","Personal Phone No."],["emergency_name","Emergency Contact Name"],["emergency_phone","Emergency Contact Number"],["emergency_relation","Relation"],
+  ["emergency_name","Emergency Contact Name"],["emergency_phone","Emergency Contact Number"],["emergency_relation","Relation"],
   ["status","Status"]
 ];
 const ident = r => r.rid ? "RID "+r.rid : "NID "+r.nid;
@@ -800,6 +833,7 @@ function setupDdField(){
 let curTab = "form";
 function showTab(t){
   curTab = t;
+  $("#listTools").hidden = t!=="list";
   if(t==="list") fetchCached("houses", fetchHouses).then(()=>populateDdFilter()).catch(()=>{});   // নতুন House Code এলে ফিল্টারে আসবে
   if(t==="form") refreshAllocHint(false);          // ক্যাশ ১৫ সেকেন্ডের বেশি পুরনো হলেই নতুন আনবে
   if(t==="dash") renderDashboard(false);
@@ -948,14 +982,36 @@ function updateCount(){
 
 /* ---------- Form validation & submit ---------- */
 const form = $("#dataForm");
+// RYZE Rangers এর কোডের শুরুর অংশ
+const CODE_PREFIX = {rso_code:"RS0", own_retail_code:"R"};
+// ইংরেজি O কে শূন্য (RSO → RS0) আর ছোট r কে বড় R করা
+function fixCode(k, v){
+  return k==="rso_code" ? v.replace(/^rs[o0]/i,"RS0") : v.replace(/^r/,"R");
+}
+const CODE_ERR = {rso_code:"কোড RS0 দিয়ে শুরু হবে (RS এর পরে শূন্য 0)", own_retail_code:"কোডের শুরুতে বড় হাতের R দিন"};
+function applyCodePrefix(){
+  const rangers = form.elements.designation.value === "RYZE Rangers";
+  Object.entries(CODE_PREFIX).forEach(([k,p])=>{
+    const el = form.elements[k], v = el.value.trim();
+    if(rangers){
+      if(!v) el.value = p;
+      else if(/^\d+$/.test(v)) el.value = p + v;
+      else el.value = fixCode(k, v);
+    } else if(v.toUpperCase() === p) el.value = "";
+    clearErr(el.closest(".field"));
+    if(rangers && el.value !== p) validateField(el);
+  });
+}
 function validateField(el){
   const wrap = el.closest(".field"); const v = clean(el.value); let msg = "";
   if(!v){
     if(!el.required){ clearErr(wrap); return true; }
     msg = el.tagName==="SELECT" ? "একটি অপশন নির্বাচন করুন" : "এই ঘরটি পূরণ করুন";
   }
+  else if(CODE_PREFIX[el.name] && form.elements.designation.value==="RYZE Rangers" && v.toUpperCase()===CODE_PREFIX[el.name]) msg = CODE_PREFIX[el.name]+" এর পরে বাকি কোডটুকু লিখুন";
+  else if(CODE_PREFIX[el.name] && form.elements.designation.value==="RYZE Rangers" && !v.startsWith(CODE_PREFIX[el.name])) msg = CODE_ERR[el.name];
   else if(el.name==="nid" && !/^(\d{10}|\d{13}|\d{17})$/.test(v)) msg = "NID ১০, ১৩ বা ১৭ ডিজিটের হতে হবে";
-  else if((el.name==="pool_phone"||el.name==="emergency_phone"||el.name==="personal_phone") && !BD_PHONE.test(v)) msg = "সঠিক ১১ ডিজিটের ফোন নাম্বার দিন";
+  else if((el.name==="pool_phone"||el.name==="emergency_phone") && !BD_PHONE.test(v)) msg = "সঠিক ১১ ডিজিটের ফোন নাম্বার দিন";
   else if(el.name==="bank_account" && !/^[0-9\-\s]{6,}$/.test(v)) msg = "সঠিক অ্যাকাউন্ট নাম্বার দিন";
   if(!msg && v && DUP_FIELDS.includes(el.name)){
     // এডিটের সময় শুধু বদলানো ঘরগুলোই দেখা হয়
@@ -1006,6 +1062,16 @@ function ensureDesignationOption(v){
   if(v && ![...sel.options].some(o=>o.value===v)){ const o = document.createElement("option"); o.textContent = v; sel.appendChild(o); }
 }
 form.elements.designation.addEventListener("change", applyDesignation);
+form.elements.designation.addEventListener("change", applyCodePrefix);
+Object.keys(CODE_PREFIX).forEach(k=>form.elements[k].addEventListener("input", e=>{
+  const el = e.target;
+  if(form.elements.designation.value !== "RYZE Rangers") return;
+  const fixed = fixCode(k, el.value);
+  if(fixed === el.value) return;
+  const pos = el.selectionStart;
+  el.value = fixed; el.setSelectionRange(pos, pos);
+  if(el.closest(".field").classList.contains("invalid")) validateField(el);
+}));
 form.addEventListener("reset", ()=>setTimeout(applyDesignation, 0));
 setTimeout(applyDesignation, 0);
 
@@ -1476,8 +1542,9 @@ async function takeScreenshot(el, filename){
   }
   try{
     toast("স্ক্রিনশট তৈরি হচ্ছে…");
+    document.body.classList.add("shot-mode");
     const canvas = await html2canvas(el, {
-      backgroundColor: "#F7F0DE",
+      backgroundColor: "#F6F3FF",
       scale: 2,
       useCORS: true,
       logging: false
@@ -1489,6 +1556,8 @@ async function takeScreenshot(el, filename){
     toast("স্ক্রিনশট ডাউনলোড হয়েছে");
   }catch(err){
     toast("স্ক্রিনশট নেওয়া যায়নি", true);
+  }finally{
+    document.body.classList.remove("shot-mode");
   }
 }
 if($("#listShotBtn")) $("#listShotBtn").onclick = () => takeScreenshot($("#listShotArea") || $("#tableWrap"), "ryze_list_" + Date.now() + ".png");
@@ -1592,18 +1661,8 @@ if($("#xlsxBtn")) $("#xlsxBtn").onclick = async ()=>{
     toast("Excel লাইব্রেরি লোড হচ্ছে…");
     try{ await loadLib("xlsx"); }catch(e){ toast("Excel লাইব্রেরি লোড হয়নি। ইন্টারনেট দেখুন।", true); return; }
   }
-  const EXCEL_COLS = [
-    ["dd_code","DD Code"],["dd_name","DD Name"],["own_retail_code","Own Code"],["rso_code","RSO Code / SUP Code"],["pool_phone","Pool Phone"],
-    ["rid","RID"],["name","Name"],["rg_name","RG Name"],["rg_code","RG Code"],["bank_name","Bank Name"],["bank_account","Bank Account"],
-    ["designation","Designation"],["date_of_birth","Date of Birth"],["nid","NID No."],["joining_date","Joining Date"],["status","Status"],
-    ["personal_phone","Personal Phone No."],["blood_group","Blood Group"],["education","Education (MAX)"],["father_name","Father's Name"],
-    ["mother_name","Mother's Name"],["present_address","Present Address"],["permanent_address","Permanent Address"],
-    ["emergency_name","Emergency Contact Name"],["emergency_phone","Emergency Contact Number"],["emergency_relation","Relation"],
-    ["scanner_sl","Scanner SL No."],
-    ["submitted_role","Submitted Role"],["submitted_by","Submitted By"],["submitted_phone","Submitted Phone"],["submitted_at","Submitted At"]
-  ];
-  const cols = EXCEL_COLS.map(([k])=>k);
-  const headers = EXCEL_COLS.map(([,l])=>l);
+  const cols = [...FIELDS.map(([k])=>k), "submitted_role","submitted_by","submitted_phone","submitted_at"];
+  const headers = [...FIELDS.map(([,l])=>l), "Submitted Role","Submitted By","Submitted Phone","Submitted At"];
   const data = [headers, ...rows.map(r => cols.map(c => DATE_KEYS.has(c) ? fmtDate(r[c]) : (r[c] ?? "")))];
   const ws = XLSX.utils.aoa_to_sheet(data);
   const wb = XLSX.utils.book_new();
@@ -1731,9 +1790,9 @@ function showDetail(id){
   const a = approvalOf(r);
   const statusHtml = r.status ? '<span class="tag '+esc(r.status)+'">'+esc(r.status)+'</span>' : "—";
   const left = sec("ডিস্ট্রিবিউটর", fields(["dd_code","dd_name","rso_code","pool_phone","own_retail_code"]))
-    + sec("কর্মীর তথ্য", fields(["nid","rid","name","rg_name","rg_code","scanner_sl","bank_name","bank_account","designation","joining_date","date_of_birth"]));
+    + sec("কর্মীর তথ্য", fields(["nid","rid","name","rg_name","rg_code","scanner_sl","bank_account","designation","joining_date","date_of_birth"]));
   const right = sec("ব্যক্তিগত তথ্য", fields(["blood_group","education","father_name","mother_name","present_address","permanent_address"]))
-    + sec("জরুরি যোগাযোগ", fields(["personal_phone","emergency_name","emergency_phone","emergency_relation"]))
+    + sec("জরুরি যোগাযোগ", fields(["emergency_name","emergency_phone","emergency_relation"]))
     + sec("অবস্থা ও জমার তথ্য",
         item("Status", statusHtml)
       + item("অনুমোদন", esc(APPROVAL_TEXT[a] || a))
