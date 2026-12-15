@@ -567,6 +567,7 @@ body.shot-mode #tableWrap thead th{position:static!important}
         <fieldset>
           <legend>জরুরি যোগাযোগ</legend>
           <div class="grid">
+            <div class="field"><label for="personal_phone">Personal Phone No.</label><input id="personal_phone" name="personal_phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required><span class="err"></span></div>
             <div class="field"><label for="emergency_name">Emergency Contact Name</label><input id="emergency_name" name="emergency_name" required><span class="err"></span></div>
             <div class="field"><label for="emergency_phone">Emergency Contact Number</label><input id="emergency_phone" name="emergency_phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required><span class="err"></span></div>
             <div class="field"><label for="emergency_relation">Relation</label><input id="emergency_relation" name="emergency_relation" placeholder="যেমন: স্ত্রী, ভাই, বাবা" required><span class="err"></span></div>
@@ -673,7 +674,7 @@ const FIELDS = [
   ["joining_date","Joining Date"],["date_of_birth","Date of Birth"],
   ["blood_group","Blood Group"],["education","Education (Max)"],["father_name","Father's Name"],["mother_name","Mother's Name"],
   ["present_address","Present Address"],["permanent_address","Permanent Address"],
-  ["emergency_name","Emergency Contact Name"],["emergency_phone","Emergency Contact Number"],["emergency_relation","Relation"],
+  ["personal_phone","Personal Phone No."],["emergency_name","Emergency Contact Name"],["emergency_phone","Emergency Contact Number"],["emergency_relation","Relation"],
   ["status","Status"]
 ];
 const ident = r => r.rid ? "RID "+r.rid : "NID "+r.nid;
@@ -1011,7 +1012,7 @@ function validateField(el){
   else if(CODE_PREFIX[el.name] && form.elements.designation.value==="RYZE Rangers" && v.toUpperCase()===CODE_PREFIX[el.name]) msg = CODE_PREFIX[el.name]+" এর পরে বাকি কোডটুকু লিখুন";
   else if(CODE_PREFIX[el.name] && form.elements.designation.value==="RYZE Rangers" && !v.startsWith(CODE_PREFIX[el.name])) msg = CODE_ERR[el.name];
   else if(el.name==="nid" && !/^(\d{10}|\d{13}|\d{17})$/.test(v)) msg = "NID ১০, ১৩ বা ১৭ ডিজিটের হতে হবে";
-  else if((el.name==="pool_phone"||el.name==="emergency_phone") && !BD_PHONE.test(v)) msg = "সঠিক ১১ ডিজিটের ফোন নাম্বার দিন";
+  else if((el.name==="pool_phone"||el.name==="personal_phone"||el.name==="emergency_phone") && !BD_PHONE.test(v)) msg = "সঠিক ১১ ডিজিটের ফোন নাম্বার দিন";
   else if(el.name==="bank_account" && !/^[0-9\-\s]{6,}$/.test(v)) msg = "সঠিক অ্যাকাউন্ট নাম্বার দিন";
   if(!msg && v && DUP_FIELDS.includes(el.name)){
     // এডিটের সময় শুধু বদলানো ঘরগুলোই দেখা হয়
@@ -1792,7 +1793,7 @@ function showDetail(id){
   const left = sec("ডিস্ট্রিবিউটর", fields(["dd_code","dd_name","rso_code","pool_phone","own_retail_code"]))
     + sec("কর্মীর তথ্য", fields(["nid","rid","name","rg_name","rg_code","scanner_sl","bank_account","designation","joining_date","date_of_birth"]));
   const right = sec("ব্যক্তিগত তথ্য", fields(["blood_group","education","father_name","mother_name","present_address","permanent_address"]))
-    + sec("জরুরি যোগাযোগ", fields(["emergency_name","emergency_phone","emergency_relation"]))
+    + sec("জরুরি যোগাযোগ", fields(["personal_phone","emergency_name","emergency_phone","emergency_relation"]))
     + sec("অবস্থা ও জমার তথ্য",
         item("Status", statusHtml)
       + item("অনুমোদন", esc(APPROVAL_TEXT[a] || a))
